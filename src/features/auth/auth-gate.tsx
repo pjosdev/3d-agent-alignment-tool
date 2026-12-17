@@ -51,16 +51,16 @@ function SignInForm() {
         <p className="text-sm text-muted-foreground">
           Review 3D references with your own MCP agent.{" "}
           {register &&
-            "Choose a username and a password of at least 12 characters. Save them, as there is no email recovery."}
+            "Use your email address and a password of at least 12 characters. Save your password, as there’s no password reset."}
         </p>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="email">{register ? "Username" : "Username or email"}</Label>
+          <Label htmlFor="email">{register ? "Email address" : "Email or username"}</Label>
           <Input
             id="email"
             name="email"
-            type="text"
+            type={register ? "email" : "text"}
             autoCapitalize="none"
-            autoComplete="username"
+            autoComplete={register ? "email" : "username"}
             required
           />
         </div>
@@ -70,6 +70,8 @@ function SignInForm() {
             id="password"
             name="password"
             type="password"
+            minLength={register ? 12 : undefined}
+            maxLength={register ? 256 : undefined}
             autoComplete={register ? "new-password" : "current-password"}
             required
           />

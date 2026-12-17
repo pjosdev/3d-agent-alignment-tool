@@ -28,16 +28,26 @@ const DUMMY_PASSWORD_HASH =
 
 const signInSchema = z.object({ email: z.string().max(320), password: z.string().max(1000) });
 
+function isRegistrationEmail(email: string) {
+  if (email.length > 254) return false;
+  const [local, domain, extra] = email.split("@");
+  if (!local || !domain || extra !== undefined || local.length > 64) return false;
+  if (!/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(local))
+    return false;
+  const labels = domain.split(".");
+  return (
+    labels.length > 1 &&
+    labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
+  );
+}
+
 export function registerAuthRoutes(app: ApiApp) {
-  // New accounts use handles. Legacy email logins continue to work.
+  // Require email at registration only so existing usernames can still sign in.
   app.post("/api/auth/register", async (context) => {
     const input = await context.req.json().catch(() => null);
     const email = typeof input?.email === "string" ? normalizeEmail(input.email) : "";
-    if (!/^[a-z0-9_-]{3,32}$/.test(email)) {
-      return context.json(
-        { error: "Use 3–32 letters, numbers, underscores or hyphens for your username." },
-        400,
-      );
+    if (!isRegistrationEmail(email)) {
+      return context.json({ error: "Enter a valid email address." }, 400);
     }
     if (
       typeof input?.password !== "string" ||
@@ -52,7 +62,8 @@ export function registerAuthRoutes(app: ApiApp) {
       .values({ id: crypto.randomUUID(), email, passwordHash, createdAt: new Date() })
       .onConflictDoNothing()
       .returning({ id: users.id });
-    if (!result.length) return context.json({ error: "That username is taken." }, 409);
+    if (!result.length)
+      return context.json({ error: "That email address is already registered." }, 409);
     return context.json({ ok: true }, 201);
   });
 

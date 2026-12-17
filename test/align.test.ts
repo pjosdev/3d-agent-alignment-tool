@@ -409,9 +409,15 @@ it("isolates projects, files, tokens and MCP tools across registrations", async 
   const asset = await createAsset(owner, project, "Private object");
   const view = await addView(owner, asset, "Private image");
   const first = await connectAgent(owner);
-  const json = { email: "second-user", password: "a separate password" };
+  const json = { email: "second+user@example.com", password: "a separate password" };
   expect((await call("/api/auth/register", { json })).status).toBe(201);
-  expect((await call("/api/auth/register", { json })).status).toBe(409);
+  expect(
+    (
+      await call("/api/auth/register", {
+        json: { ...json, email: " " + json.email.toUpperCase() + " " },
+      })
+    ).status,
+  ).toBe(409);
   const cookie = (await call("/api/auth/login", { json })).headers
     .get("Set-Cookie")!
     .split(";")[0]!;
@@ -434,4 +440,20 @@ it("isolates projects, files, tokens and MCP tools across registrations", async 
   expect((await call("/api/projects/" + project, { cookie: owner })).status).toBe(200);
   await first.client.close();
   await second.client.close();
+});
+
+it("rejects usernames and malformed signup addresses", async () => {
+  for (const email of [
+    "username",
+    "missing@",
+    "a@b",
+    "a@@b.com",
+    "a..b@example.com",
+    "a@-example.com",
+  ]) {
+    const response = await call("/api/auth/register", {
+      json: { email, password: "a long test password" },
+    });
+    expect(response.status).toBe(400);
+  }
 });
