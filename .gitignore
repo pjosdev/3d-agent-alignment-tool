@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.tanstack/
+.dev.vars*
+worker-configuration.d.ts
+.DS_Store
+.local-test-account
+
+worker-configuration.d.ts
+.env.local

@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "align",
+  // src/server.ts sends /api/* and /mcp to the Hono API, everything else to TanStack Start.
+  "ratelimits": [
+    { "name": "REQUESTS", "namespace_id": "18291", "simple": { "limit": 240, "period": 60 } },
+    { "name": "SIGNUPS", "namespace_id": "18292", "simple": { "limit": 3, "period": 60 } },
+  ],
+  "main": "src/server.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "align",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "server/migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "align-media" }],
+  "observability": { "enabled": false },
+}
